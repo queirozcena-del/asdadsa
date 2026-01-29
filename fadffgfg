@@ -1,0 +1,1117 @@
+-- KILLERBOAN MM2 EXPLOITER
+-- Murder Mystery 2 Script Completo
+-- Atirar no Sheriff com CapsLock
+-- Tema Vermelho | PC & Mobile
+
+local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local LocalPlayer = Players.LocalPlayer
+local Workspace = game:GetService("Workspace")
+local ReplicatedStorage = game:GetService("ReplicatedStorage")
+
+-- Configurações
+local Config = {
+    AutoShootSheriff = true,
+    ESPMurderer = false,
+    ESPSheriff = false,
+    ESPInnocent = false,
+    ESPGun = false,
+    ESPCoins = false,
+    AutoCollectCoins = false,
+    CoinCollectSpeed = 0.1,
+    FlingMurderer = false,
+    KillAura = false,
+    KillAuraRange = 20,
+    NoClip = false,
+    Speed = 16,
+    JumpPower = 50,
+    Flight = false,
+    ShowRole = true,
+    TPSpeed = 1
+}
+
+-- Variáveis globais
+local ESPObjects = {}
+local Connections = {}
+local CurrentRole = "Innocent"
+
+-- Criar ScreenGui
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "MM2Exploiter"
+ScreenGui.ResetOnSpawn = false
+ScreenGui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
+ScreenGui.Parent = game:GetService("CoreGui")
+
+-- ============================================
+-- TELA DE CARREGAMENTO
+-- ============================================
+
+local LoadingFrame = Instance.new("Frame")
+LoadingFrame.Name = "LoadingFrame"
+LoadingFrame.Size = UDim2.new(0, 450, 0, 280)
+LoadingFrame.Position = UDim2.new(0.5, -225, 0.5, -140)
+LoadingFrame.BackgroundColor3 = Color3.fromRGB(15, 15, 15)
+LoadingFrame.BorderSizePixel = 0
+LoadingFrame.Parent = ScreenGui
+
+local LoadingCorner = Instance.new("UICorner")
+LoadingCorner.CornerRadius = UDim.new(0, 15)
+LoadingCorner.Parent = LoadingFrame
+
+local LoadingTitle = Instance.new("TextLabel")
+LoadingTitle.Name = "Title"
+LoadingTitle.Size = UDim2.new(1, 0, 0, 90)
+LoadingTitle.Position = UDim2.new(0, 0, 0, 30)
+LoadingTitle.BackgroundTransparency = 1
+LoadingTitle.Text = "KILLERBOAN"
+LoadingTitle.TextColor3 = Color3.fromRGB(220, 50, 50)
+LoadingTitle.Font = Enum.Font.GothamBold
+LoadingTitle.TextSize = 32
+LoadingTitle.Parent = LoadingFrame
+
+local LoadingSubtitle = Instance.new("TextLabel")
+LoadingSubtitle.Name = "Subtitle"
+LoadingSubtitle.Size = UDim2.new(1, 0, 0, 30)
+LoadingSubtitle.Position = UDim2.new(0, 0, 0, 100)
+LoadingSubtitle.BackgroundTransparency = 1
+LoadingSubtitle.Text = "MM2 EXPLOITER"
+LoadingSubtitle.TextColor3 = Color3.fromRGB(180, 180, 180)
+LoadingSubtitle.Font = Enum.Font.Gotham
+LoadingSubtitle.TextSize = 18
+LoadingSubtitle.Parent = LoadingFrame
+
+local LoadingBarBG = Instance.new("Frame")
+LoadingBarBG.Name = "BarBackground"
+LoadingBarBG.Size = UDim2.new(0, 380, 0, 35)
+LoadingBarBG.Position = UDim2.new(0.5, -190, 0.5, 20)
+LoadingBarBG.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+LoadingBarBG.BorderSizePixel = 0
+LoadingBarBG.Parent = LoadingFrame
+
+local LoadingBarCorner = Instance.new("UICorner")
+LoadingBarCorner.CornerRadius = UDim.new(0, 8)
+LoadingBarCorner.Parent = LoadingBarBG
+
+local LoadingBar = Instance.new("Frame")
+LoadingBar.Name = "Bar"
+LoadingBar.Size = UDim2.new(0, 0, 1, 0)
+LoadingBar.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+LoadingBar.BorderSizePixel = 0
+LoadingBar.Parent = LoadingBarBG
+
+local LoadingBarCorner2 = Instance.new("UICorner")
+LoadingBarCorner2.CornerRadius = UDim.new(0, 8)
+LoadingBarCorner2.Parent = LoadingBar
+
+local LoadingPercent = Instance.new("TextLabel")
+LoadingPercent.Name = "Percent"
+LoadingPercent.Size = UDim2.new(1, 0, 0, 40)
+LoadingPercent.Position = UDim2.new(0, 0, 0.5, 65)
+LoadingPercent.BackgroundTransparency = 1
+LoadingPercent.Text = "0%"
+LoadingPercent.TextColor3 = Color3.fromRGB(200, 200, 200)
+LoadingPercent.Font = Enum.Font.GothamBold
+LoadingPercent.TextSize = 20
+LoadingPercent.Parent = LoadingFrame
+
+-- Animação de carregamento
+spawn(function()
+    for i = 0, 100 do
+        wait(0.012)
+        LoadingBar.Size = UDim2.new(i/100, 0, 1, 0)
+        LoadingPercent.Text = i .. "%"
+    end
+    wait(0.4)
+    LoadingFrame:Destroy()
+end)
+
+wait(1.6)
+
+-- ============================================
+-- GUI PRINCIPAL
+-- ============================================
+
+local MainFrame = Instance.new("Frame")
+MainFrame.Name = "MainFrame"
+MainFrame.Size = UDim2.new(0, 600, 0, 450)
+MainFrame.Position = UDim2.new(0.5, -300, 0.5, -225)
+MainFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+MainFrame.BorderSizePixel = 0
+MainFrame.Active = true
+MainFrame.Draggable = true
+MainFrame.Parent = ScreenGui
+
+local MainCorner = Instance.new("UICorner")
+MainCorner.CornerRadius = UDim.new(0, 12)
+MainCorner.Parent = MainFrame
+
+-- Barra superior
+local TopBar = Instance.new("Frame")
+TopBar.Name = "TopBar"
+TopBar.Size = UDim2.new(1, 0, 0, 45)
+TopBar.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+TopBar.BorderSizePixel = 0
+TopBar.Parent = MainFrame
+
+local TopBarCorner = Instance.new("UICorner")
+TopBarCorner.CornerRadius = UDim.new(0, 12)
+TopBarCorner.Parent = TopBar
+
+local TopBarFix = Instance.new("Frame")
+TopBarFix.Size = UDim2.new(1, 0, 0, 12)
+TopBarFix.Position = UDim2.new(0, 0, 1, -12)
+TopBarFix.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+TopBarFix.BorderSizePixel = 0
+TopBarFix.Parent = TopBar
+
+local Title = Instance.new("TextLabel")
+Title.Name = "Title"
+Title.Size = UDim2.new(0, 350, 1, 0)
+Title.Position = UDim2.new(0, 18, 0, 0)
+Title.BackgroundTransparency = 1
+Title.Text = "KILLERBOAN MM2 EXPLOITER"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.Font = Enum.Font.GothamBold
+Title.TextSize = 19
+Title.TextXAlignment = Enum.TextXAlignment.Left
+Title.Parent = TopBar
+
+-- Botão Minimizar
+local MinimizeBtn = Instance.new("TextButton")
+MinimizeBtn.Name = "MinimizeBtn"
+MinimizeBtn.Size = UDim2.new(0, 35, 0, 35)
+MinimizeBtn.Position = UDim2.new(1, -85, 0.5, -17.5)
+MinimizeBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
+MinimizeBtn.Text = "-"
+MinimizeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+MinimizeBtn.Font = Enum.Font.GothamBold
+MinimizeBtn.TextSize = 22
+MinimizeBtn.BorderSizePixel = 0
+MinimizeBtn.Parent = TopBar
+
+local MinimizeCorner = Instance.new("UICorner")
+MinimizeCorner.CornerRadius = UDim.new(0, 6)
+MinimizeCorner.Parent = MinimizeBtn
+
+-- Botão Fechar
+local CloseBtn = Instance.new("TextButton")
+CloseBtn.Name = "CloseBtn"
+CloseBtn.Size = UDim2.new(0, 35, 0, 35)
+CloseBtn.Position = UDim2.new(1, -45, 0.5, -17.5)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(180, 40, 40)
+CloseBtn.Text = "X"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.Font = Enum.Font.GothamBold
+CloseBtn.TextSize = 18
+CloseBtn.BorderSizePixel = 0
+CloseBtn.Parent = TopBar
+
+local CloseCorner = Instance.new("UICorner")
+CloseCorner.CornerRadius = UDim.new(0, 6)
+CloseCorner.Parent = CloseBtn
+
+-- Sistema de minimizar/maximizar
+local isMinimized = false
+MinimizeBtn.MouseButton1Click:Connect(function()
+    isMinimized = not isMinimized
+    if isMinimized then
+        MainFrame:TweenSize(UDim2.new(0, 600, 0, 45), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.3, true)
+        MinimizeBtn.Text = "+"
+    else
+        MainFrame:TweenSize(UDim2.new(0, 600, 0, 450), Enum.EasingDirection.Out, Enum.EasingStyle.Quad, 0.3, true)
+        MinimizeBtn.Text = "-"
+    end
+end)
+
+CloseBtn.MouseButton1Click:Connect(function()
+    -- Limpar ESPs
+    for _, esp in pairs(ESPObjects) do
+        if esp then esp:Destroy() end
+    end
+    -- Desconectar eventos
+    for _, conn in pairs(Connections) do
+        if conn then conn:Disconnect() end
+    end
+    ScreenGui:Destroy()
+end)
+
+-- ============================================
+-- INDICADOR DE ROLE
+-- ============================================
+
+local RoleFrame = Instance.new("Frame")
+RoleFrame.Name = "RoleFrame"
+RoleFrame.Size = UDim2.new(0, 250, 0, 60)
+RoleFrame.Position = UDim2.new(0, 15, 0, 55)
+RoleFrame.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+RoleFrame.BorderSizePixel = 0
+RoleFrame.Parent = MainFrame
+
+local RoleCorner = Instance.new("UICorner")
+RoleCorner.CornerRadius = UDim.new(0, 8)
+RoleCorner.Parent = RoleFrame
+
+local RoleLabel = Instance.new("TextLabel")
+RoleLabel.Size = UDim2.new(1, -20, 0, 25)
+RoleLabel.Position = UDim2.new(0, 10, 0, 8)
+RoleLabel.BackgroundTransparency = 1
+RoleLabel.Text = "SEU ROLE:"
+RoleLabel.TextColor3 = Color3.fromRGB(150, 150, 150)
+RoleLabel.Font = Enum.Font.Gotham
+RoleLabel.TextSize = 12
+RoleLabel.TextXAlignment = Enum.TextXAlignment.Left
+RoleLabel.Parent = RoleFrame
+
+local RoleValue = Instance.new("TextLabel")
+RoleValue.Size = UDim2.new(1, -20, 0, 25)
+RoleValue.Position = UDim2.new(0, 10, 0, 28)
+RoleValue.BackgroundTransparency = 1
+RoleValue.Text = "INNOCENT"
+RoleValue.TextColor3 = Color3.fromRGB(100, 180, 255)
+RoleValue.Font = Enum.Font.GothamBold
+RoleValue.TextSize = 16
+RoleValue.TextXAlignment = Enum.TextXAlignment.Left
+RoleValue.Parent = RoleFrame
+
+-- ============================================
+-- SISTEMA DE ABAS
+-- ============================================
+
+local TabContainer = Instance.new("Frame")
+TabContainer.Name = "TabContainer"
+TabContainer.Size = UDim2.new(1, -30, 0, 45)
+TabContainer.Position = UDim2.new(0, 15, 0, 125)
+TabContainer.BackgroundTransparency = 1
+TabContainer.Parent = MainFrame
+
+local ContentContainer = Instance.new("Frame")
+ContentContainer.Name = "ContentContainer"
+ContentContainer.Size = UDim2.new(1, -30, 1, -185)
+ContentContainer.Position = UDim2.new(0, 15, 0, 180)
+ContentContainer.BackgroundTransparency = 1
+ContentContainer.Parent = MainFrame
+
+-- Função para criar abas
+local currentTab = nil
+local function CreateTab(name, position)
+    local TabButton = Instance.new("TextButton")
+    TabButton.Name = name .. "Tab"
+    TabButton.Size = UDim2.new(0, 135, 1, 0)
+    TabButton.Position = UDim2.new(0, position, 0, 0)
+    TabButton.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+    TabButton.Text = name
+    TabButton.TextColor3 = Color3.fromRGB(180, 180, 180)
+    TabButton.Font = Enum.Font.GothamBold
+    TabButton.TextSize = 14
+    TabButton.BorderSizePixel = 0
+    TabButton.Parent = TabContainer
+    
+    local TabCorner = Instance.new("UICorner")
+    TabCorner.CornerRadius = UDim.new(0, 8)
+    TabCorner.Parent = TabButton
+    
+    local TabContent = Instance.new("ScrollingFrame")
+    TabContent.Name = name .. "Content"
+    TabContent.Size = UDim2.new(1, 0, 1, 0)
+    TabContent.BackgroundTransparency = 1
+    TabContent.BorderSizePixel = 0
+    TabContent.ScrollBarThickness = 8
+    TabContent.ScrollBarImageColor3 = Color3.fromRGB(220, 50, 50)
+    TabContent.Visible = false
+    TabContent.CanvasSize = UDim2.new(0, 0, 0, 0)
+    TabContent.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    TabContent.Parent = ContentContainer
+    
+    TabButton.MouseButton1Click:Connect(function()
+        for _, child in pairs(ContentContainer:GetChildren()) do
+            child.Visible = false
+        end
+        for _, btn in pairs(TabContainer:GetChildren()) do
+            if btn:IsA("TextButton") then
+                btn.BackgroundColor3 = Color3.fromRGB(35, 35, 35)
+                btn.TextColor3 = Color3.fromRGB(180, 180, 180)
+            end
+        end
+        TabContent.Visible = true
+        TabButton.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+        TabButton.TextColor3 = Color3.fromRGB(255, 255, 255)
+        currentTab = TabContent
+    end)
+    
+    return TabContent
+end
+
+-- Criar as 4 abas
+local CombatTab = CreateTab("COMBAT", 0)
+local ESPTab = CreateTab("ESP", 145)
+local PlayerTab = CreateTab("PLAYER", 290)
+local MiscTab = CreateTab("MISC", 435)
+
+-- Ativar primeira aba
+CombatTab.Visible = true
+TabContainer:FindFirstChild("COMBATTab").BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+TabContainer:FindFirstChild("COMBATTab").TextColor3 = Color3.fromRGB(255, 255, 255)
+
+-- ============================================
+-- FUNÇÕES DE CRIAÇÃO DE UI
+-- ============================================
+
+local yPosition = 10
+
+local function CreateToggle(parent, text, callback)
+    local Toggle = Instance.new("Frame")
+    Toggle.Size = UDim2.new(1, -20, 0, 45)
+    Toggle.Position = UDim2.new(0, 10, 0, yPosition)
+    Toggle.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    Toggle.BorderSizePixel = 0
+    Toggle.Parent = parent
+    
+    local ToggleCorner = Instance.new("UICorner")
+    ToggleCorner.CornerRadius = UDim.new(0, 8)
+    ToggleCorner.Parent = Toggle
+    
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(0.65, 0, 1, 0)
+    Label.Position = UDim2.new(0, 18, 0, 0)
+    Label.BackgroundTransparency = 1
+    Label.Text = text
+    Label.TextColor3 = Color3.fromRGB(200, 200, 200)
+    Label.Font = Enum.Font.Gotham
+    Label.TextSize = 14
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Toggle
+    
+    local Button = Instance.new("TextButton")
+    Button.Size = UDim2.new(0, 65, 0, 32)
+    Button.Position = UDim2.new(1, -75, 0.5, -16)
+    Button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    Button.Text = "OFF"
+    Button.TextColor3 = Color3.fromRGB(180, 180, 180)
+    Button.Font = Enum.Font.GothamBold
+    Button.TextSize = 13
+    Button.BorderSizePixel = 0
+    Button.Parent = Toggle
+    
+    local ButtonCorner = Instance.new("UICorner")
+    ButtonCorner.CornerRadius = UDim.new(0, 6)
+    ButtonCorner.Parent = Button
+    
+    local toggled = false
+    Button.MouseButton1Click:Connect(function()
+        toggled = not toggled
+        if toggled then
+            Button.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+            Button.Text = "ON"
+            Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+        else
+            Button.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+            Button.Text = "OFF"
+            Button.TextColor3 = Color3.fromRGB(180, 180, 180)
+        end
+        callback(toggled)
+    end)
+    
+    yPosition = yPosition + 55
+    return Toggle
+end
+
+local function CreateSlider(parent, text, min, max, default, callback)
+    local Slider = Instance.new("Frame")
+    Slider.Size = UDim2.new(1, -20, 0, 65)
+    Slider.Position = UDim2.new(0, 10, 0, yPosition)
+    Slider.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+    Slider.BorderSizePixel = 0
+    Slider.Parent = parent
+    
+    local SliderCorner = Instance.new("UICorner")
+    SliderCorner.CornerRadius = UDim.new(0, 8)
+    SliderCorner.Parent = Slider
+    
+    local Label = Instance.new("TextLabel")
+    Label.Size = UDim2.new(1, -20, 0, 22)
+    Label.Position = UDim2.new(0, 12, 0, 8)
+    Label.BackgroundTransparency = 1
+    Label.Text = text .. ": " .. default
+    Label.TextColor3 = Color3.fromRGB(200, 200, 200)
+    Label.Font = Enum.Font.Gotham
+    Label.TextSize = 14
+    Label.TextXAlignment = Enum.TextXAlignment.Left
+    Label.Parent = Slider
+    
+    local SliderBar = Instance.new("Frame")
+    SliderBar.Size = UDim2.new(1, -24, 0, 8)
+    SliderBar.Position = UDim2.new(0, 12, 0, 42)
+    SliderBar.BackgroundColor3 = Color3.fromRGB(50, 50, 50)
+    SliderBar.BorderSizePixel = 0
+    SliderBar.Parent = Slider
+    
+    local SliderBarCorner = Instance.new("UICorner")
+    SliderBarCorner.CornerRadius = UDim.new(1, 0)
+    SliderBarCorner.Parent = SliderBar
+    
+    local SliderFill = Instance.new("Frame")
+    SliderFill.Size = UDim2.new((default - min) / (max - min), 0, 1, 0)
+    SliderFill.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+    SliderFill.BorderSizePixel = 0
+    SliderFill.Parent = SliderBar
+    
+    local SliderFillCorner = Instance.new("UICorner")
+    SliderFillCorner.CornerRadius = UDim.new(1, 0)
+    SliderFillCorner.Parent = SliderFill
+    
+    local SliderButton = Instance.new("TextButton")
+    SliderButton.Size = UDim2.new(1, 0, 1, 0)
+    SliderButton.BackgroundTransparency = 1
+    SliderButton.Text = ""
+    SliderButton.Parent = SliderBar
+    
+    local dragging = false
+    SliderButton.MouseButton1Down:Connect(function()
+        dragging = true
+    end)
+    
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+    
+    SliderButton.MouseMoved:Connect(function(x, y)
+        if dragging then
+            local pos = math.clamp((x - SliderBar.AbsolutePosition.X) / SliderBar.AbsoluteSize.X, 0, 1)
+            SliderFill.Size = UDim2.new(pos, 0, 1, 0)
+            local value = math.floor(min + (max - min) * pos)
+            Label.Text = text .. ": " .. value
+            callback(value)
+        end
+    end)
+    
+    yPosition = yPosition + 75
+    return Slider
+end
+
+local function CreateButton(parent, text, callback)
+    local Button = Instance.new("TextButton")
+    Button.Size = UDim2.new(1, -20, 0, 45)
+    Button.Position = UDim2.new(0, 10, 0, yPosition)
+    Button.BackgroundColor3 = Color3.fromRGB(220, 50, 50)
+    Button.Text = text
+    Button.TextColor3 = Color3.fromRGB(255, 255, 255)
+    Button.Font = Enum.Font.GothamBold
+    Button.TextSize = 14
+    Button.BorderSizePixel = 0
+    Button.Parent = parent
+    
+    local ButtonCorner = Instance.new("UICorner")
+    ButtonCorner.CornerRadius = UDim.new(0, 8)
+    ButtonCorner.Parent = Button
+    
+    Button.MouseButton1Click:Connect(callback)
+    
+    yPosition = yPosition + 55
+    return Button
+end
+
+local function CreateInfo(parent, text)
+    local Info = Instance.new("Frame")
+    Info.Size = UDim2.new(1, -20, 0, 65)
+    Info.Position = UDim2.new(0, 10, 0, yPosition)
+    Info.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+    Info.BorderSizePixel = 0
+    Info.Parent = parent
+    
+    local InfoCorner = Instance.new("UICorner")
+    InfoCorner.CornerRadius = UDim.new(0, 8)
+    InfoCorner.Parent = Info
+    
+    local InfoIcon = Instance.new("TextLabel")
+    InfoIcon.Size = UDim2.new(0, 40, 1, 0)
+    InfoIcon.BackgroundTransparency = 1
+    InfoIcon.Text = "ℹ️"
+    InfoIcon.Font = Enum.Font.GothamBold
+    InfoIcon.TextSize = 24
+    InfoIcon.Parent = Info
+    
+    local InfoText = Instance.new("TextLabel")
+    InfoText.Size = UDim2.new(1, -50, 1, -20)
+    InfoText.Position = UDim2.new(0, 45, 0, 10)
+    InfoText.BackgroundTransparency = 1
+    InfoText.Text = text
+    InfoText.TextColor3 = Color3.fromRGB(180, 180, 180)
+    InfoText.Font = Enum.Font.Gotham
+    InfoText.TextSize = 12
+    InfoText.TextWrapped = true
+    InfoText.TextXAlignment = Enum.TextXAlignment.Left
+    InfoText.TextYAlignment = Enum.TextYAlignment.Top
+    InfoText.Parent = Info
+    
+    yPosition = yPosition + 75
+    return Info
+end
+
+-- ============================================
+-- ABA COMBAT
+-- ============================================
+
+yPosition = 10
+CreateInfo(CombatTab, "Pressione CapsLock para atirar no Sheriff automaticamente quando você for Murderer!")
+
+CreateToggle(CombatTab, "Auto Shoot Sheriff (CapsLock)", function(enabled)
+    Config.AutoShootSheriff = enabled
+end)
+
+CreateToggle(CombatTab, "Fling Murderer", function(enabled)
+    Config.FlingMurderer = enabled
+end)
+
+CreateToggle(CombatTab, "Kill Aura", function(enabled)
+    Config.KillAura = enabled
+end)
+
+CreateSlider(CombatTab, "Kill Aura Range", 10, 50, 20, function(value)
+    Config.KillAuraRange = value
+end)
+
+-- ============================================
+-- ABA ESP
+-- ============================================
+
+yPosition = 10
+CreateToggle(ESPTab, "ESP Murderer", function(enabled)
+    Config.ESPMurderer = enabled
+end)
+
+CreateToggle(ESPTab, "ESP Sheriff", function(enabled)
+    Config.ESPSheriff = enabled
+end)
+
+CreateToggle(ESPTab, "ESP Innocent", function(enabled)
+    Config.ESPInnocent = enabled
+end)
+
+CreateToggle(ESPTab, "ESP Gun", function(enabled)
+    Config.ESPGun = enabled
+end)
+
+CreateToggle(ESPTab, "ESP Coins", function(enabled)
+    Config.ESPCoins = enabled
+end)
+
+CreateToggle(ESPTab, "Auto Collect Coins", function(enabled)
+    Config.AutoCollectCoins = enabled
+end)
+
+CreateSlider(ESPTab, "Coin Collect Speed", 1, 20, 10, function(value)
+    Config.CoinCollectSpeed = value / 100
+end)
+
+-- ============================================
+-- ABA PLAYER
+-- ============================================
+
+yPosition = 10
+CreateToggle(PlayerTab, "NoClip", function(enabled)
+    Config.NoClip = enabled
+end)
+
+CreateToggle(PlayerTab, "Flight", function(enabled)
+    Config.Flight = enabled
+end)
+
+CreateToggle(PlayerTab, "Infinite Jump", function(enabled)
+    Config.InfiniteJump = enabled
+end)
+
+CreateSlider(PlayerTab, "Speed", 16, 150, 16, function(value)
+    Config.Speed = value
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+        LocalPlayer.Character.Humanoid.WalkSpeed = value
+    end
+end)
+
+CreateSlider(PlayerTab, "Jump Power", 50, 200, 50, function(value)
+    Config.JumpPower = value
+    if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+        LocalPlayer.Character.Humanoid.JumpPower = value
+    end
+end)
+
+-- ============================================
+-- ABA MISC
+-- ============================================
+
+yPosition = 10
+CreateToggle(MiscTab, "Anti Ragdoll", function(enabled)
+    Config.AntiRagdoll = enabled
+end)
+
+CreateButton(MiscTab, "TP to Sheriff", function()
+    local sheriff = GetPlayerByRole("Sheriff")
+    if sheriff and sheriff.Character and sheriff.Character:FindFirstChild("HumanoidRootPart") then
+        LocalPlayer.Character.HumanoidRootPart.CFrame = sheriff.Character.HumanoidRootPart.CFrame
+    end
+end)
+
+CreateButton(MiscTab, "TP to Murderer", function()
+    local murderer = GetPlayerByRole("Murderer")
+    if murderer and murderer.Character and murderer.Character:FindFirstChild("HumanoidRootPart") then
+        LocalPlayer.Character.HumanoidRootPart.CFrame = murderer.Character.HumanoidRootPart.CFrame
+    end
+end)
+
+CreateButton(MiscTab, "Collect All Coins", function()
+    spawn(function()
+        if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+            local originalPos = LocalPlayer.Character.HumanoidRootPart.CFrame
+            
+            for _, v in pairs(Workspace:GetDescendants()) do
+                if v.Name == "Coin_Server" and v:IsA("Model") then
+                    local coin = v:FindFirstChild("Coin")
+                    if coin and coin:IsA("BasePart") then
+                        LocalPlayer.Character.HumanoidRootPart.CFrame = coin.CFrame
+                        wait(0.05)
+                        
+                        pcall(function()
+                            firetouchinterest(LocalPlayer.Character.HumanoidRootPart, coin, 0)
+                            wait(0.01)
+                            firetouchinterest(LocalPlayer.Character.HumanoidRootPart, coin, 1)
+                        end)
+                    end
+                end
+            end
+            
+            wait(0.3)
+            LocalPlayer.Character.HumanoidRootPart.CFrame = originalPos
+        end
+    end)
+end)
+
+-- ============================================
+-- FUNÇÕES PRINCIPAIS DO JOGO
+-- ============================================
+
+-- Detectar role do jogador
+local function UpdateRole()
+    if LocalPlayer.Character then
+        -- Murderer
+        if LocalPlayer.Character:FindFirstChild("Knife") or LocalPlayer.Backpack:FindFirstChild("Knife") then
+            CurrentRole = "Murderer"
+            RoleValue.Text = "MURDERER"
+            RoleValue.TextColor3 = Color3.fromRGB(220, 50, 50)
+        -- Sheriff
+        elseif LocalPlayer.Character:FindFirstChild("Gun") or LocalPlayer.Backpack:FindFirstChild("Gun") then
+            CurrentRole = "Sheriff"
+            RoleValue.Text = "SHERIFF"
+            RoleValue.TextColor3 = Color3.fromRGB(80, 180, 255)
+        else
+            CurrentRole = "Innocent"
+            RoleValue.Text = "INNOCENT"
+            RoleValue.TextColor3 = Color3.fromRGB(100, 200, 100)
+        end
+    end
+end
+
+-- Função para obter jogador por role
+function GetPlayerByRole(role)
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character then
+            if role == "Murderer" then
+                if player.Character:FindFirstChild("Knife") or player.Backpack:FindFirstChild("Knife") then
+                    return player
+                end
+            elseif role == "Sheriff" then
+                if player.Character:FindFirstChild("Gun") or player.Backpack:FindFirstChild("Gun") then
+                    return player
+                end
+            end
+        end
+    end
+    return nil
+end
+
+-- Sistema de Auto Shoot Sheriff
+local function ShootSheriff()
+    if CurrentRole ~= "Murderer" then return end
+    
+    local sheriff = GetPlayerByRole("Sheriff")
+    if not sheriff or not sheriff.Character or not sheriff.Character:FindFirstChild("HumanoidRootPart") then
+        return
+    end
+    
+    local knife = LocalPlayer.Character:FindFirstChild("Knife") or LocalPlayer.Backpack:FindFirstChild("Knife")
+    if not knife then return end
+    
+    -- Equipar faca se não estiver equipada
+    if knife.Parent == LocalPlayer.Backpack then
+        LocalPlayer.Character.Humanoid:EquipTool(knife)
+        wait(0.1)
+    end
+    
+    -- Teleportar para perto do Sheriff e atacar
+    local originalPos = LocalPlayer.Character.HumanoidRootPart.CFrame
+    LocalPlayer.Character.HumanoidRootPart.CFrame = sheriff.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 3)
+    wait(0.05)
+    
+    -- Ativar o ataque da faca
+    knife:Activate()
+    wait(0.1)
+    
+    -- Voltar para posição original
+    LocalPlayer.Character.HumanoidRootPart.CFrame = originalPos
+end
+
+-- Sistema de Fling Murderer
+local flingActive = false
+
+local function FlingMurderer()
+    if flingActive then return end
+    if not Config.FlingMurderer then return end
+    
+    local murderer = GetPlayerByRole("Murderer")
+    if not murderer or not murderer.Character or not murderer.Character:FindFirstChild("HumanoidRootPart") then
+        return
+    end
+    
+    if not LocalPlayer.Character or not LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+        return
+    end
+    
+    flingActive = true
+    
+    spawn(function()
+        local originalPos = LocalPlayer.Character.HumanoidRootPart.CFrame
+        local murdererRoot = murderer.Character.HumanoidRootPart
+        
+        -- Criar BodyVelocity temporário para fling
+        local bodyVel = Instance.new("BodyVelocity")
+        bodyVel.Name = "FlingVelocity"
+        bodyVel.MaxForce = Vector3.new(math.huge, math.huge, math.huge)
+        bodyVel.Velocity = Vector3.new(0, 0, 0)
+        bodyVel.Parent = LocalPlayer.Character.HumanoidRootPart
+        
+        -- Desabilitar CanCollide
+        for _, part in pairs(LocalPlayer.Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = false
+            end
+        end
+        
+        -- Loop de fling
+        for i = 1, 30 do
+            if not Config.FlingMurderer or not murderer.Character or not murderer.Character:FindFirstChild("HumanoidRootPart") then
+                break
+            end
+            
+            -- Teleportar para o murderer
+            LocalPlayer.Character.HumanoidRootPart.CFrame = murdererRoot.CFrame
+            
+            -- Aplicar velocidade para jogar ele
+            bodyVel.Velocity = Vector3.new(
+                math.random(-200, 200),
+                math.random(100, 300),
+                math.random(-200, 200)
+            )
+            
+            wait(0.05)
+        end
+        
+        -- Limpar e voltar
+        bodyVel:Destroy()
+        
+        -- Reabilitar CanCollide
+        for _, part in pairs(LocalPlayer.Character:GetDescendants()) do
+            if part:IsA("BasePart") then
+                part.CanCollide = true
+            end
+        end
+        
+        -- Voltar para posição original
+        wait(0.2)
+        LocalPlayer.Character.HumanoidRootPart.CFrame = originalPos
+        
+        flingActive = false
+    end)
+end
+
+-- Detectar tecla CapsLock
+UserInputService.InputBegan:Connect(function(input, gameProcessed)
+    if gameProcessed then return end
+    
+    if input.KeyCode == Enum.KeyCode.CapsLock and Config.AutoShootSheriff then
+        ShootSheriff()
+    end
+end)
+
+-- Sistema de ESP
+local function CreatePlayerESP(player)
+    if player == LocalPlayer then return end
+    if not player.Character then return end
+    
+    local highlight = Instance.new("Highlight")
+    highlight.Name = "MM2_ESP_" .. player.Name
+    highlight.Adornee = player.Character
+    highlight.FillTransparency = 0.5
+    highlight.OutlineTransparency = 0
+    highlight.Parent = player.Character
+    
+    -- Determinar cor baseada no role
+    if player.Character:FindFirstChild("Knife") or player.Backpack:FindFirstChild("Knife") then
+        highlight.FillColor = Color3.fromRGB(220, 50, 50)
+        highlight.OutlineColor = Color3.fromRGB(255, 100, 100)
+    elseif player.Character:FindFirstChild("Gun") or player.Backpack:FindFirstChild("Gun") then
+        highlight.FillColor = Color3.fromRGB(80, 180, 255)
+        highlight.OutlineColor = Color3.fromRGB(150, 200, 255)
+    else
+        highlight.FillColor = Color3.fromRGB(100, 200, 100)
+        highlight.OutlineColor = Color3.fromRGB(150, 255, 150)
+    end
+    
+    ESPObjects[player] = highlight
+end
+
+local function UpdateESP()
+    for player, highlight in pairs(ESPObjects) do
+        if highlight and highlight.Parent then
+            local isMurderer = player.Character:FindFirstChild("Knife") or player.Backpack:FindFirstChild("Knife")
+            local isSheriff = player.Character:FindFirstChild("Gun") or player.Backpack:FindFirstChild("Gun")
+            
+            if isMurderer then
+                highlight.Enabled = Config.ESPMurderer
+            elseif isSheriff then
+                highlight.Enabled = Config.ESPSheriff
+            else
+                highlight.Enabled = Config.ESPInnocent
+            end
+        end
+    end
+end
+
+-- Kill Aura
+local function KillAura()
+    if not Config.KillAura or CurrentRole ~= "Murderer" then return end
+    
+    local knife = LocalPlayer.Character:FindFirstChild("Knife")
+    if not knife then return end
+    
+    for _, player in pairs(Players:GetPlayers()) do
+        if player ~= LocalPlayer and player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
+            local distance = (LocalPlayer.Character.HumanoidRootPart.Position - player.Character.HumanoidRootPart.Position).Magnitude
+            if distance <= Config.KillAuraRange then
+                knife:Activate()
+            end
+        end
+    end
+end
+
+-- NoClip
+local function NoClip()
+    if not Config.NoClip or not LocalPlayer.Character then return end
+    
+    for _, part in pairs(LocalPlayer.Character:GetDescendants()) do
+        if part:IsA("BasePart") then
+            part.CanCollide = false
+        end
+    end
+end
+
+-- Flight
+local flying = false
+local flyConnection = nil
+
+local function StartFlight()
+    if flying then return end
+    flying = true
+    
+    local character = LocalPlayer.Character
+    if not character then return end
+    
+    local humanoidRootPart = character:FindFirstChild("HumanoidRootPart")
+    if not humanoidRootPart then return end
+    
+    local bodyVelocity = Instance.new("BodyVelocity")
+    bodyVelocity.Name = "FlightVelocity"
+    bodyVelocity.Velocity = Vector3.new(0, 0, 0)
+    bodyVelocity.MaxForce = Vector3.new(9e9, 9e9, 9e9)
+    bodyVelocity.Parent = humanoidRootPart
+    
+    local bodyGyro = Instance.new("BodyGyro")
+    bodyGyro.Name = "FlightGyro"
+    bodyGyro.MaxTorque = Vector3.new(9e9, 9e9, 9e9)
+    bodyGyro.CFrame = humanoidRootPart.CFrame
+    bodyGyro.Parent = humanoidRootPart
+    
+    flyConnection = RunService.RenderStepped:Connect(function()
+        if Config.Flight and LocalPlayer.Character then
+            local camera = Workspace.CurrentCamera
+            local moveDirection = Vector3.new()
+            
+            if UserInputService:IsKeyDown(Enum.KeyCode.W) then
+                moveDirection = moveDirection + camera.CFrame.LookVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.S) then
+                moveDirection = moveDirection - camera.CFrame.LookVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.A) then
+                moveDirection = moveDirection - camera.CFrame.RightVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.D) then
+                moveDirection = moveDirection + camera.CFrame.RightVector
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.Space) then
+                moveDirection = moveDirection + Vector3.new(0, 1, 0)
+            end
+            if UserInputService:IsKeyDown(Enum.KeyCode.LeftShift) then
+                moveDirection = moveDirection - Vector3.new(0, 1, 0)
+            end
+            
+            if bodyVelocity then
+                bodyVelocity.Velocity = moveDirection * 50
+            end
+            if bodyGyro then
+                bodyGyro.CFrame = camera.CFrame
+            end
+        else
+            if bodyVelocity then bodyVelocity:Destroy() end
+            if bodyGyro then bodyGyro:Destroy() end
+            if flyConnection then flyConnection:Disconnect() end
+            flying = false
+        end
+    end)
+end
+
+local function StopFlight()
+    if not flying then return end
+    flying = false
+    
+    if LocalPlayer.Character then
+        local bv = LocalPlayer.Character.HumanoidRootPart:FindFirstChild("FlightVelocity")
+        local bg = LocalPlayer.Character.HumanoidRootPart:FindFirstChild("FlightGyro")
+        if bv then bv:Destroy() end
+        if bg then bg:Destroy() end
+    end
+    
+    if flyConnection then
+        flyConnection:Disconnect()
+        flyConnection = nil
+    end
+end
+
+-- Infinite Jump
+UserInputService.JumpRequest:Connect(function()
+    if Config.InfiniteJump and LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("Humanoid") then
+        LocalPlayer.Character.Humanoid:ChangeState(Enum.HumanoidStateType.Jumping)
+    end
+end)
+
+-- Auto Collect Coins
+local coinCollectRunning = false
+
+local function AutoCollectCoins()
+    if not Config.AutoCollectCoins or coinCollectRunning then return end
+    coinCollectRunning = true
+    
+    spawn(function()
+        while Config.AutoCollectCoins do
+            if LocalPlayer.Character and LocalPlayer.Character:FindFirstChild("HumanoidRootPart") then
+                for _, v in pairs(Workspace:GetDescendants()) do
+                    if not Config.AutoCollectCoins then break end
+                    
+                    if v.Name == "Coin_Server" and v:IsA("Model") then
+                        local coin = v:FindFirstChild("Coin")
+                        if coin and coin:IsA("BasePart") then
+                            -- Teleportar para a moeda
+                            local originalCFrame = LocalPlayer.Character.HumanoidRootPart.CFrame
+                            LocalPlayer.Character.HumanoidRootPart.CFrame = coin.CFrame
+                            wait(Config.CoinCollectSpeed)
+                            
+                            -- Forçar coleta
+                            if coin.Parent then
+                                pcall(function()
+                                    firetouchinterest(LocalPlayer.Character.HumanoidRootPart, coin, 0)
+                                    wait(0.01)
+                                    firetouchinterest(LocalPlayer.Character.HumanoidRootPart, coin, 1)
+                                end)
+                            end
+                        end
+                    end
+                end
+            end
+            wait(0.5)
+        end
+        coinCollectRunning = false
+    end)
+end
+
+-- ============================================
+-- LOOPS PRINCIPAIS
+-- ============================================
+
+-- Loop principal
+table.insert(Connections, RunService.Heartbeat:Connect(function()
+    UpdateRole()
+    UpdateESP()
+    KillAura()
+    NoClip()
+    FlingMurderer()
+    
+    if Config.Flight and not flying then
+        StartFlight()
+    elseif not Config.Flight and flying then
+        StopFlight()
+    end
+end))
+
+-- Loop de coins
+spawn(function()
+    while wait(1) do
+        if Config.AutoCollectCoins then
+            AutoCollectCoins()
+        end
+    end
+end)
+
+-- Criar ESP para jogadores
+for _, player in pairs(Players:GetPlayers()) do
+    if player.Character then
+        CreatePlayerESP(player)
+    end
+    
+    player.CharacterAdded:Connect(function()
+        wait(0.5)
+        CreatePlayerESP(player)
+    end)
+end
+
+Players.PlayerAdded:Connect(function(player)
+    player.CharacterAdded:Connect(function()
+        wait(0.5)
+        CreatePlayerESP(player)
+    end)
+end)
+
+-- Aplicar configs ao spawnar
+LocalPlayer.CharacterAdded:Connect(function(character)
+    wait(0.3)
+    if character:FindFirstChild("Humanoid") then
+        character.Humanoid.WalkSpeed = Config.Speed
+        character.Humanoid.JumpPower = Config.JumpPower
+    end
+    UpdateRole()
+end)
+
+-- Anti Ragdoll
+spawn(function()
+    while wait(0.1) do
+        if Config.AntiRagdoll and LocalPlayer.Character then
+            local ragdoll = LocalPlayer.Character:FindFirstChild("Ragdoll")
+            if ragdoll then
+                ragdoll:Destroy()
+            end
+        end
+    end
+end)
+
+print("✅ KILLERBOAN MM2 EXPLOITER LOADED!")
+print("📌 Pressione CapsLock para atirar no Sheriff quando você for Murderer!")
